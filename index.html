@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPA · Sistem Pemantauan Aduan</title>
+<meta name="description" content="Sistem Pemantauan Aduan – Unit Aduan, Cawangan Penguatkuasaan Farmasi Melaka">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f2f6b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SPA">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  :root{--navy:#0f2f6b;--b:#1858c4;--cyan:#12a7cb;--bg:#f4f6fb;--card:#fff;--tx:#172033;--mut:#5f6b80;--line:#e3e8f0}
+  @media (prefers-color-scheme: dark){:root{--bg:#0b141a;--card:#1f2c34;--tx:#e9edef;--mut:#8696a0;--line:#2a3942;--b:#3b7ff0}}
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--tx);
+    display:flex;align-items:center;justify-content:center;padding:24px max(16px,env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom))}
+  .kad{width:100%;max-width:440px;background:var(--card);border-radius:22px;box-shadow:0 10px 40px rgba(15,47,107,.12);padding:28px 24px;text-align:center}
+  .logo{width:220px;max-width:70%;height:auto;margin:4px auto 10px;display:block}
+  @media (prefers-color-scheme: dark){.logo{background:#fff;border-radius:16px;padding:10px 14px}}
+  h1{font-size:19px;margin:6px 0 4px;color:var(--tx)}
+  p{margin:0 0 6px;color:var(--mut);font-size:14px;line-height:1.5}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:999px;padding:14px 18px;margin-top:12px;
+    font:600 16px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;cursor:pointer;background:var(--b);color:#fff;text-decoration:none}
+  .btn.sec{background:transparent;color:var(--b);border:1.5px solid var(--line)}
+  .btn[hidden]{display:none}
+  .muat{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--mut);font-size:14px;margin:14px 0 4px}
+  .putar{width:20px;height:20px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--cyan);animation:p 0.8s linear infinite}
+  @keyframes p{to{transform:rotate(360deg)}}
+  .nota{margin-top:16px;padding:12px 14px;border-radius:14px;background:rgba(18,167,203,.10);color:var(--tx);font-size:13.5px;text-align:left;line-height:1.5}
+  .nota b{color:var(--tx)}
+  .amaran{background:rgba(224,72,72,.12)}
+  .kecil{font-size:12px;color:var(--mut);margin-top:16px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="kad">
+  <img class="logo" src="icons/logo-penuh.png" alt="SPA – Sistem Pemantauan Aduan" width="480" height="323">
+  <h1>Sistem Pemantauan Aduan</h1>
+  <p>Unit Aduan · Cawangan Penguatkuasaan Farmasi Melaka</p>
+
+  <div class="muat" id="muat" hidden><span class="putar" aria-hidden="true"></span><span>Membuka sistem…</span></div>
+
+  <a class="btn" id="buka" href="#">Buka SPA</a>
+  <button class="btn sec" id="pasang" hidden>Pasang aplikasi di peranti ini</button>
+
+  <div class="nota" id="ios" hidden><b>Pasang di iPhone / iPad:</b> buka halaman ini dalam <b>Safari</b>, tekan butang <b>Kongsi</b> (petak dengan anak panah ke atas), kemudian <b>Add to Home Screen</b> → <b>Add</b>.</div>
+  <div class="nota" id="android" hidden><b>Pasang di Android:</b> tekan <b>⋮</b> (atas kanan Chrome) → <b>Add to Home screen</b> / <b>Install app</b>.</div>
+  <div class="nota amaran" id="luar" hidden>Tiada sambungan internet. SPA memerlukan internet untuk log masuk dan membaca data aduan. Cuba semula apabila talian tersedia.</div>
+  <div class="nota amaran" id="belumSet" hidden>Pautan sistem belum ditetapkan. Pentadbir perlu mengisi <b>URL_SPA</b> dalam fail <b>index.html</b>.</div>
+
+  <div class="nota">🔒 Hanya pengguna yang <b>didaftarkan dalam SPA</b> boleh masuk, menggunakan akaun <b>MyGovUC (@moh.gov.my)</b>. Aplikasi ini tidak menyimpan sebarang data aduan pada peranti.</div>
+  <div class="kecil">Untuk kegunaan dalaman · Jabatan Kesihatan Negeri Melaka</div>
+</main>
+
+<script>
+/* ====== TETAPAN: tampal URL web app SPA (Deploy → Manage deployments → Web app URL) ====== */
+const URL_SPA = 'https://script.google.com/a/macros/moh.gov.my/s/AKfycbxSdpxAiJ32u4MkbTEdWt-ERQQruVbdlbW0xobQHHK54O-zck-uA2TWygNj1m2gJz0aJA/exec';
+/* ========================================================================================== */
+
+const $ = id => document.getElementById(id);
+const sah = /^https:\/\/script\.google\.com\/.+\/exec(\?.*)?$/.test(URL_SPA);
+const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const android = /android/i.test(navigator.userAgent);
+
+function buka(){
+  if (!sah) { $('belumSet').hidden = false; return; }
+  if (!navigator.onLine) { $('luar').hidden = false; return; }
+  $('muat').hidden = false;
+  try { sessionStorage.setItem('spa-dibuka', '1'); } catch (e) {}
+  location.href = URL_SPA;     // log masuk Google & semakan pengguna berdaftar berlaku di sistem SPA
+}
+$('buka').addEventListener('click', e => { e.preventDefault(); buka(); });
+if (!sah) $('belumSet').hidden = false;
+window.addEventListener('online', () => { $('luar').hidden = true; });
+window.addEventListener('offline', () => { $('luar').hidden = false; });
+if (!navigator.onLine) $('luar').hidden = false;
+
+// Dibuka sebagai aplikasi yang dipasang: terus ke sistem (sekali sahaja, supaya butang "kembali" tidak berulang-ulang)
+let dibuka = false;
+try { dibuka = sessionStorage.getItem('spa-dibuka') === '1'; } catch (e) {}
+if (standalone && sah && navigator.onLine && !dibuka) setTimeout(buka, 400);
+if (dibuka) $('buka').textContent = 'Buka semula SPA';
+
+// Butang pasang (Chrome / Edge Android & komputer)
+let tawaran = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); tawaran = e; if (!standalone) $('pasang').hidden = false; });
+$('pasang').addEventListener('click', async () => {
+  if (!tawaran) return;
+  tawaran.prompt();
+  await tawaran.userChoice;
+  tawaran = null; $('pasang').hidden = true;
+});
+window.addEventListener('appinstalled', () => { $('pasang').hidden = true; $('android').hidden = true; });
+if (!standalone) {
+  if (ios) $('ios').hidden = false;
+  else if (android) setTimeout(() => { if (!tawaran) $('android').hidden = false; }, 1500);
+}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
